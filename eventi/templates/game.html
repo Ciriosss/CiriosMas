@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}{{ name }} · CiriosMas{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'category' 'games-room' %}">← Games room</a>
+{% if game == "poker" %}
+<section class="category-head games-room"><div><h1>Poker</h1><a class="button" href="{% url 'propose' 'games-room' %}">Schedule a poker night</a></div><img src="{% static 'eventi/games-room.svg' %}" alt=""></section>
+<div class="section-title"><h2>Upcoming poker nights</h2></div>{% include 'events.html' %}
+{% elif game == "roulette" %}
+{% include "roulette.html" %}
+{% else %}
+<section class="panel arcade" data-game="{{ game }}"><div class="gamebar"><h1>{{ name }}</h1><strong><output id="balance">…</output> play chips</strong></div>
+<div class="tableau" id="tableau" aria-hidden="true"></div>
+<p id="rules"></p><form id="wager"><label for="stake">Stake in chips</label><input id="stake" type="number" step="1" min="1" value="10" required><label for="pick" id="pick-label">Your bet</label><select id="pick"></select><button class="button" id="play" disabled>Play</button></form>
+<p id="outcome" role="status">Your chip balance is shared across games in this browser.</p><button id="refill" class="button" hidden>Start again with 1,000 chips</button></section>
+<script src="{% static 'eventi/arcade.js' %}" defer></script>{% endif %}{% endblock %}

@@ -1,0 +1,29 @@
+
+.month-card {border:1px solid var(--rule);border-radius:12px;background:#fffdf6;overflow:hidden}
+.month-bar,.legend,.review-actions,.invite-row {display:flex;align-items:center;gap:12px}
+.month-bar {justify-content:space-between;padding:18px 22px}
+.month-bar h3 {margin:0;font: bold 27px var(--serif)}
+.month-bar a,.add-email,.review-actions a {color:var(--red);font-weight:600}
+.month-scroll {overflow-x:auto}
+.month-grid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));min-width:560px;border-top:1px solid var(--rule)}
+.month-grid>b {background:#eeeee3;text-align:center;padding:8px;font-size:12px}
+.day {min-height:84px;border-top:1px solid var(--rule);border-right:1px solid var(--rule);padding:6px;min-width:0}
+.day:nth-child(7n) {border-right:0}
+.day time {font-size:12px;font-weight:600}
+.appointment {display:block;border-radius:4px;padding:3px 5px;margin-top:3px;font-size:12px;line-height:1.35;overflow-wrap:anywhere;border-left:3px solid currentColor}
+.legend {padding:12px;flex-wrap:wrap;border-top:1px solid var(--rule)}
+.invite-row {margin-bottom:7px}.invite-row input {min-width:0}
+.remove-email,.add-email,.review-actions button:not(.button) {border:1px solid var(--rule);background:var(--paper);border-radius:6px;padding:8px 12px;cursor:pointer}
+.formpanel #id_location:disabled {background:#eeeee5;color:#535d50}
+:is(#id_variant, #id_cashout, #id_visibility) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+:is(#id_variant, #id_cashout, #id_visibility) label {display:flex;align-items:center;gap:8px;padding:12px;background:#fcfaf2;border:1px solid var(--rule);border-radius:7px;cursor:pointer}
+:is(#id_variant, #id_cashout, #id_visibility) input {width:16px;height:16px;margin:0;accent-color:#345d43}
+:is(#id_variant, #id_cashout, #id_visibility) label:has(:checked) {background:#e2ecdc;border-color:#487455}
+.review-actions {flex-wrap:wrap}.review-actions a {margin-right:auto}
+@media(max-width:680px){.bar{height:auto;min-height:60px;flex-wrap:wrap;gap:6px;padding:7px 0}.bar nav{flex-wrap:wrap}.month-bar{padding:12px}}
+
+.cash-ledger {width:100%;border-collapse:collapse}
+.cash-ledger tfoot {background:#f2efe4;font-variant-numeric:tabular-nums}
+.cash-ledger tfoot th,.cash-ledger tfoot td {padding:10px;text-align:left;vertical-align:top;border-top:1px solid var(--rule)}
+.chip-difference {color:#992e28;font-weight:650}
+.chip-difference.balanced {color:#24623c}

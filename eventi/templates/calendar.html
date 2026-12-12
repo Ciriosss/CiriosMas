@@ -1,0 +1,6 @@
+<section id="calendar" aria-label="Event calendar">
+<div class="section-title"><h2>Event calendar</h2><i></i><span>✦</span></div>
+<div class="month-card"><div class="month-bar"><h3>{{ month_start|date:"F Y" }}</h3><div>{% if january %}<a href="?month=2026-12#calendar">← December</a>{% else %}<a href="?month=2027-01#calendar">January →</a>{% endif %}</div></div>
+<div class="month-scroll"><div class="month-grid">{% for name in weekdays %}<b>{{ name }}</b>{% endfor %}
+{% for day,entries in days %}<div class="day">{% if day.month == month_start.month %}<time datetime="{{ day|date:'Y-m-d' }}">{{ day.day }}</time>{% for item in entries %}<a class="appointment {{ item.category }}" href="{% url 'detail' item.pk %}" title="{{ item.get_category_display }} · {{ item.title }}"><strong>{{ item.start|time:"H:i" }}</strong> {{ item.title }}</a>{% endfor %}{% endif %}</div>{% endfor %}</div></div>
+<div class="legend">{% for slug,name in categories %}<span class="tag {{ slug }}">{{ name }}</span>{% endfor %}</div></div></section>

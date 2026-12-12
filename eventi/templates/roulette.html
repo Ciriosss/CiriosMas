@@ -1,0 +1,13 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'eventi/roulette.css' %}">
+<section class="arcade roulette" data-game="roulette">
+<header class="salon"><div class="wheel-case"><canvas id="wheel" width="360" height="360" aria-hidden="true"></canvas></div><div><small>EUROPEAN SINGLE ZERO</small><h1>Roulette</h1><p id="last">Place your bets</p></div><div class="bank"><small>CHIP BALANCE</small><output id="balance">…</output></div></header>
+<div class="felt">
+<div class="table-tools"><label>Bet type <select id="mode"></select></label><span id="hint"></span></div>
+<div class="scroll-table"><div id="layout"></div></div>
+<div class="rail"><div><small>SELECT CHIP</small><div id="chips"></div></div><div><small>ON THE TABLE</small><strong id="total">0</strong></div></div>
+</div>
+<div class="settle"><div id="slip">No bets placed.</div><form id="wager"><button type="button" id="undo">Undo</button><button type="button" id="clear">Clear</button><button class="button" id="play" disabled>Spin wheel</button></form></div>
+<p id="outcome" role="status">Choose a chip, then select a position on the table.</p><button id="refill" class="button" hidden>Start again with 1,000 chips</button>
+</section>
+<script src="{% static 'eventi/roulette.js' %}" defer></script><script src="{% static 'eventi/arcade.js' %}" defer></script>

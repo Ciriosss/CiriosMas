@@ -16,7 +16,6 @@ from django.db import transaction
 from django.db.models import Q
 from .forms import LoginForm, InviteForm, BestiaForm, PokerForm, FoodForm, ProposalForm, RegistrationForm
 from .models import Event, NamedInvitation
-from .notifications import notify_proposal, notify_proposal_decision, notify_registration
 
 
 class AccountLoginView(LoginView):
@@ -53,13 +52,7 @@ def moderate(request):
         state = states.get(request.POST.get("action"))
         if state is None:
             raise Http404
-        proposal = Event.objects.filter(pk=request.POST.get("event"), status=Event.Status.PENDING).first()
-        changed = 0
-        if proposal:
-            changed = Event.objects.filter(pk=proposal.pk, status=Event.Status.PENDING).update(status=state)
-            if changed:
-                proposal.status = state
-                notify_proposal_decision(proposal, state)
+        changed = Event.objects.filter(pk=request.POST.get("event"), status=Event.Status.PENDING).update(status=state)
         messages.info(request, f"Proposal {state}." if changed else "This proposal has already been reviewed.")
         return redirect("moderate")
     proposals = Event.objects.filter(status=Event.Status.PENDING).select_related("author")
@@ -209,7 +202,6 @@ def propose(request, slug, bestia=False):
             event.save()
             event.players.add(request.user)
             add_invitations(event, form.cleaned_data["invitees"])
-        notify_proposal(event)
         messages.success(request, "Your proposal has been submitted and is pending approval. It is not confirmed yet.")
         return redirect("detail", pk=event.pk)
     return render(request, "form.html", {"title": "Schedule a Bestia game" if bestia else "Schedule a poker night" if slug == "games-room" else "Propose an event", "subtitle": name, "form": form, "button": "Submit proposal"})
@@ -218,9 +210,7 @@ def propose(request, slug, bestia=False):
 def register(request):
     form = RegistrationForm(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
-        user = form.save()
-        notify_registration(user)
-        login(request, user)
+        login(request, form.save())
         target = request.GET.get("next", "")
         return redirect(target if url_has_allowed_host_and_scheme(target, {request.get_host()}) else "home")
     return render(request, "form.html", {"title": "Create an account", "form": form, "button": "Sign up"})

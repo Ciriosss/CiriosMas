@@ -1,8 +1,37 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 from .models import Event, User
+
+
+class CalendarVisibilityTests(TestCase):
+    def test_calendar_respects_private_event_access_and_approval(self):
+        owner = User.objects.create_user("owner@example.com")
+        invitee = User.objects.create_user("invitee@example.com")
+        player = User.objects.create_user("player@example.com")
+        outsider = User.objects.create_user("outsider@example.com")
+        admin = User.objects.create_superuser("admin@example.com", "test")
+        for month, year in [(12, 2026), (1, 2027)]:
+            start = timezone.make_aware(datetime(year, month, 20, 21))
+            public = Event.objects.create(title="Public event", category="other", start=start, status="approved", author=owner)
+            private = Event.objects.create(title="Private event", category="other", start=start, status="approved", visibility="private", author=owner)
+            private.invited.add(invitee)
+            private.players.add(player, owner)
+            Event.objects.create(title="Pending event", category="other", start=start, visibility="private", author=owner)
+            Event.objects.create(title="Rejected event", category="other", start=start, status="rejected", author=owner)
+            for user in [None, outsider, owner, invitee, player, admin]:
+                with self.subTest(month=month, user=user):
+                    self.client.logout()
+                    if user:
+                        self.client.force_login(user)
+                    response = self.client.get(reverse("home"), {"month": f"{year}-{month:02}"})
+                    entries = [event.pk for _, events in response.context["days"] for event in events]
+                    expected = [public.pk, private.pk] if user in [owner, invitee, player, admin] else [public.pk]
+                    self.assertCountEqual(entries, expected)
+                    self.assertEqual(len(entries), len(set(entries)))
+                    if private.pk in entries:
+                        self.assertEqual(self.client.get(reverse("detail", args=[private.pk])).status_code, 200)
 
 
 class ModerationTests(TestCase):

@@ -55,7 +55,13 @@ def home(request):
     start = date(year, month, 1)
     end = date(year, month, monthrange(year, month)[1])
     by_day = defaultdict(list)
-    for event in Event.objects.filter(visibility="public", status=Event.Status.APPROVED, start__date__range=(start, end)):
+    calendar_events = Event.objects.filter(status=Event.Status.APPROVED, start__date__range=(start, end))
+    if not request.user.is_superuser:
+        visible = Q(visibility="public")
+        if request.user.is_authenticated:
+            visible |= Q(author=request.user) | Q(invited=request.user) | Q(players=request.user)
+        calendar_events = calendar_events.filter(visible).distinct()
+    for event in calendar_events:
         by_day[timezone.localdate(event.start)].append(event)
     days = [(day, by_day[day]) for day in Calendar().itermonthdates(year, month)]
     return render(request, "home.html", {"month_start": start, "january": january, "days": days, "weekdays": ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], "events": upcoming(), "categories": Event.Category.choices, "mine": Event.objects.filter(Q(author=request.user) | Q(invited=request.user) | Q(players=request.user)).distinct() if request.user.is_authenticated else []})

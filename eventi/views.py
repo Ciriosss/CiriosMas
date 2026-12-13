@@ -23,8 +23,18 @@ class AccountLoginView(LoginView):
     authentication_form = LoginForm
 
 
-def upcoming():
-    return Event.objects.filter(visibility="public", status=Event.Status.APPROVED, start__gte=timezone.now()).prefetch_related("players")
+def visible_events(user=None):
+    events = Event.objects.filter(status=Event.Status.APPROVED)
+    if user is not None and user.is_superuser:
+        return events
+    visible = Q(visibility="public")
+    if user is not None and user.is_authenticated:
+        visible |= Q(author=user) | Q(invited=user) | Q(players=user)
+    return events.filter(visible).distinct()
+
+
+def upcoming(user=None):
+    return visible_events(user).filter(start__gte=timezone.now()).prefetch_related("players")
 
 
 def category_name(slug):
@@ -55,20 +65,15 @@ def home(request):
     start = date(year, month, 1)
     end = date(year, month, monthrange(year, month)[1])
     by_day = defaultdict(list)
-    calendar_events = Event.objects.filter(status=Event.Status.APPROVED, start__date__range=(start, end))
-    if not request.user.is_superuser:
-        visible = Q(visibility="public")
-        if request.user.is_authenticated:
-            visible |= Q(author=request.user) | Q(invited=request.user) | Q(players=request.user)
-        calendar_events = calendar_events.filter(visible).distinct()
+    calendar_events = visible_events(request.user).filter(start__date__range=(start, end))
     for event in calendar_events:
         by_day[timezone.localdate(event.start)].append(event)
     days = [(day, by_day[day]) for day in Calendar().itermonthdates(year, month)]
-    return render(request, "home.html", {"month_start": start, "january": january, "days": days, "weekdays": ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], "events": upcoming(), "categories": Event.Category.choices, "mine": Event.objects.filter(Q(author=request.user) | Q(invited=request.user) | Q(players=request.user)).distinct() if request.user.is_authenticated else []})
+    return render(request, "home.html", {"month_start": start, "january": january, "days": days, "weekdays": ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], "events": upcoming(request.user), "categories": Event.Category.choices})
 
 
 def category(request, slug):
-    return render(request, "category.html", {"name": category_name(slug), "slug": slug, "events": upcoming().filter(category=slug)})
+    return render(request, "category.html", {"name": category_name(slug), "slug": slug, "events": upcoming(request.user).filter(category=slug)})
 
 
 def choose_category(request):
@@ -230,7 +235,7 @@ def game(request, game):
     names = {"poker": "Poker", "roulette": "Roulette", "slots": "Slots", "horses": "Horse racing"}
     if game not in names:
         raise Http404
-    return render(request, "game.html", {"game": game, "name": names[game], "events": upcoming().filter(category=Event.Category.GAMES, buy_in__isnull=False)})
+    return render(request, "game.html", {"game": game, "name": names[game], "events": upcoming(request.user).filter(category=Event.Category.GAMES, buy_in__isnull=False)})
 
 
 def add_invitations(event, names):

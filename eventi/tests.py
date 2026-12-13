@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+from unittest.mock import patch
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -25,11 +26,18 @@ class CalendarVisibilityTests(TestCase):
                     self.client.logout()
                     if user:
                         self.client.force_login(user)
-                    response = self.client.get(reverse("home"), {"month": f"{year}-{month:02}"})
+                    with patch("eventi.views.timezone.now", return_value=timezone.make_aware(datetime(2026, 12, 1))):
+                        response = self.client.get(reverse("home"), {"month": f"{year}-{month:02}"})
                     entries = [event.pk for _, events in response.context["days"] for event in events]
                     expected = [public.pk, private.pk] if user in [owner, invitee, player, admin] else [public.pk]
                     self.assertCountEqual(entries, expected)
                     self.assertEqual(len(entries), len(set(entries)))
+                    upcoming_events = list(response.context["events"])
+                    self.assertIn(public, upcoming_events)
+                    self.assertEqual(private in upcoming_events, private.pk in expected)
+                    self.assertTrue(all(event.status == "approved" for event in upcoming_events))
+                    self.assertEqual(len(upcoming_events), len({event.pk for event in upcoming_events}))
+                    self.assertNotContains(response, "My events &amp; invitations")
                     if private.pk in entries:
                         self.assertEqual(self.client.get(reverse("detail", args=[private.pk])).status_code, 200)
 

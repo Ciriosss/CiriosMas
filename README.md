@@ -27,7 +27,9 @@ CiriosMas emails `domenicociriello2000@gmail.com` and the organiser when someone
 
 ### Production email on Render
 
-Production sends through the Gmail API over HTTPS. To authorise the sender once:
+On a host that permits outbound SMTP, set `EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend` in the service environment. Use the same Gmail SMTP settings as local development: `EMAIL_HOST=smtp.gmail.com`, `EMAIL_PORT=587`, `EMAIL_USE_TLS=true`, `EMAIL_USE_SSL=false`, your Gmail address in `EMAIL_HOST_USER`, and its app password in `EMAIL_HOST_PASSWORD`. Render Free web services block this port.
+
+The default production backend sends through the Gmail API over HTTPS. To authorise the sender once:
 
 1. Enable the Gmail API in your Google Cloud project and configure the OAuth consent screen. For long-lived access with a personal Gmail account, set the external app's publishing status to **In production** before issuing the token. Gmail refresh tokens issued in **Testing** normally expire after seven days.
 2. Create an OAuth client of type **Web application** and add `https://developers.google.com/oauthplayground` as an authorised redirect URI.

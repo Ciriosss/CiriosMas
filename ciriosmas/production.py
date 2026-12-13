@@ -6,6 +6,7 @@ import dj_database_url
 from .settings import *
 
 DEBUG = False
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 hostname = os.environ["RENDER_EXTERNAL_HOSTNAME"]
 ALLOWED_HOSTS = [hostname]

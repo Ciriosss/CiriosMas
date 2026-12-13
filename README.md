@@ -19,9 +19,11 @@ Open http://127.0.0.1:8000/. In the prepared workspace the environment and datab
 
 ## Proposals and bookings
 
-Under Propose event on the home page, choose a category and open its proposal form. Poker proposals include the date, time, venue, chips and euros per buy-in, poker variant and cash-out method. Choose Public or Private. Proposals use the name on your account. Add invitees by name, then share their individual invitation links from the event page. Each guest signs in and enters their account email to accept or decline. Approved public events accept registrations from any signed-in user before the start time. Private events are accessible to the proposer, participants, invited guests and superusers. Superusers can select Edit event on the detail page. The proposer is included as a confirmed participant. For food events select Assassina, Sushi, Hamburger, Pasta or Drinks only.
+Under Propose event on the home page, choose a category and open its proposal form. Poker proposals include the date, time, venue, chips and euros per buy-in, poker variant and cash-out method. Choose Public or Private. Proposals use the name on your account. Add invitees by name, then share their individual invitation links from the event page. Each guest signs in and enters their account email to accept or decline. Approved public events accept registrations from any signed-in user before the start time. Private events are accessible to the proposer, participants, invited guests and superusers. Superusers can select Edit event on the detail page. The proposer is included as a confirmed participant. Food event options include Tea and sweets, General lunch, General dinner, Sushi, Hamburger, Pasta and Drinks only.
 
 Sign in as the superuser at /admin/, select the proposal under Events and apply **Approve selected proposals** or **Reject selected proposals**. Approved upcoming events appear on the home and category pages. Signed-in players can reserve or cancel a seat from a poker event’s detail page.
+
+CiriosMas sends administration notifications to `domenicociriello2000@gmail.com` when an account registers, an event is proposed, or a proposal is approved or rejected. Configure SMTP in the deployment environment with `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, and `EMAIL_USE_SSL`. Set `DEFAULT_FROM_EMAIL` to an address authorized by the mail provider. In local development, messages are printed to the console when `EMAIL_HOST` is unset.
 
 ## Arcade
 

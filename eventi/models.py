@@ -45,7 +45,7 @@ class Event(models.Model):
         APPROVED = "approved", "Approved"
         REJECTED = "rejected", "Rejected"
 
-    FOOD_CHOICES = [(name, name) for name in ("Assassina", "Sushi", "Hamburger", "Pasta", "Drinks only")]
+    FOOD_CHOICES = [(name, name) for name in ("Tea and sweets", "General lunch", "General dinner", "Sushi", "Hamburger", "Pasta", "Drinks only")]
     bestia_bet = models.DecimalField('Bet (€)', max_digits=9, decimal_places=2, null=True, blank=True)
     buy_in = models.PositiveIntegerField("Buy-in (chips)", null=True, blank=True)
     rebuy = models.TextField(blank=True, editable=False)

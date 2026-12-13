@@ -1,4 +1,5 @@
 from django.contrib import admin
+from .notifications import notify_proposal_decision
 from .models import Event, User
 
 
@@ -9,10 +10,15 @@ class EventAdmin(admin.ModelAdmin):
     readonly_fields = ["author", "players", "invited"]
 
     def save_model(self, request, obj, form, change):
+        previous_status = None
+        if change:
+            previous_status = Event.objects.filter(pk=obj.pk).values_list("status", flat=True).first()
         if not change and not obj.author_id:
             obj.author = request.user
             obj.proposer_name = request.user.get_full_name() or request.user.email
         super().save_model(request, obj, form, change)
+        if previous_status == Event.Status.PENDING and obj.status in (Event.Status.APPROVED, Event.Status.REJECTED):
+            notify_proposal_decision(obj, obj.status)
 
     def get_readonly_fields(self, request, obj=None):
         if obj and (obj.ledger or obj.settled):
@@ -32,11 +38,19 @@ class EventAdmin(admin.ModelAdmin):
 
     @admin.action(description="Approve selected proposals")
     def approve(self, request, queryset):
-        queryset.update(status=Event.Status.APPROVED)
+        self._review(queryset, Event.Status.APPROVED)
 
     @admin.action(description="Reject selected proposals")
     def reject(self, request, queryset):
-        queryset.update(status=Event.Status.REJECTED)
+        self._review(queryset, Event.Status.REJECTED)
+
+    @staticmethod
+    def _review(queryset, status):
+        for event in queryset.filter(status=Event.Status.PENDING):
+            changed = Event.objects.filter(pk=event.pk, status=Event.Status.PENDING).update(status=status)
+            if changed:
+                event.status = status
+                notify_proposal_decision(event, status)
 @admin.register(User)
 class AccountAdmin(admin.ModelAdmin):
     list_display = ["email", "first_name", "last_name", "is_active", "is_superuser"]

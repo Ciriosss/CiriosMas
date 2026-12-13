@@ -1,5 +1,10 @@
-{% extends "base.html" %}{% load static l10n %}{% block title %}{{ event.title }} · CiriosMas{% endblock %}{% block content %}<a class="back" href="{% url 'category' event.category %}">← {{ event.get_category_display }}</a><article class="panel"><span class="tag {{ event.category }}">{{ event.get_category_display }}</span><h1>{{ event.title }}</h1><p><svg class="ico"><use href="#cal"/></svg> {{ event.start|date:"l j F Y" }} · {{ event.start|date:"H:i" }}</p><p><svg class="ico"><use href="#pin"/></svg> {{ event.location }}</p>{{ event.description|linebreaks }}{% if event.food %}<p>Food or drink · {{ event.food }}</p>{% endif %}
+{% extends "base.html" %}{% load static l10n %}{% block title %}{{ event.title }} · CiriosMas{% endblock %}{% block content %}<a class="back" href="{% url 'category' event.category %}">← {{ event.get_category_display }}</a><article class="panel"><span class="tag {{ event.category }}">{{ event.get_category_display }}</span><h1>{{ event.title }}</h1><p><svg class="ico"><use href="#cal"/></svg> {{ event.start|date:"l j F Y" }} · {{ event.start|date:"H:i" }} – {{ event.end|date:"j M, H:i" }} ({{ event.duration_hours }}h)</p><p><svg class="ico"><use href="#pin"/></svg> {{ event.location }}</p>{{ event.description|linebreaks }}{% if event.food %}<p>Food or drink · {{ event.food }}</p>{% endif %}
 
+<details class="event-share">
+<summary>Share event</summary>
+<label for="share-url">Event link</label>
+<div class="share-controls"><input id="share-url" type="url" readonly value="{{ share_url }}"><button type="button" class="button" id="copy-event-link" hidden>Copy link</button><span id="copy-status" role="status"></span></div>
+</details><script defer src="{% static 'eventi/share.js' %}"></script>
 {% if user.is_superuser %}<a class="button" href="{% url 'admin:eventi_event_change' event.pk %}">Edit event</a> <a class="back" href="{% url 'admin:eventi_event_delete' event.pk %}">Delete event</a>{% endif %}<p>{{ event.get_visibility_display }} event · Proposed by <strong>{{ event.organiser_name }}</strong> · {{ event.get_status_display }}</p>
 {% if event.buy_in %}<p>{{ event.get_variant_display }} · {{ event.get_cashout_display }} · Buy-in {{ event.buy_in }} chips{% if event.euros %} / €{{ event.euros }}{% endif %}</p>{% endif %}
 <h2>Confirmed participants</h2>

@@ -1,0 +1,85 @@
+:root {
+  --paper: #faf5eb;
+  --ink: #24392d;
+  --red: #953545;
+  --rule: #dbd3bf;
+  --snow: #fffdf6;
+  --shadow: 0 8px 26px -20px #493923;
+}
+body {min-height:100vh;background:linear-gradient(155deg,#f2e7d6,transparent 58rem),var(--paper)}
+body>header {background:#652333;color:#fff4e3;border:0;border-bottom:3px solid #bc995c}
+.brand,.bar .active {color:#fff}.brand svg {color:#ead7a6}
+.bar .auth {color:#502129;background:#fae9cf;border-radius:22px}
+.bar nav a,.bar button {min-height:44px;display:inline-flex;align-items:center}
+.hero {
+  background:radial-gradient(ellipse at 79% 24%,#698774 0,transparent 45%),linear-gradient(110deg,#122f28,#254f40 66%,#7d8b72);
+  border-radius:18px;min-height:300px;box-shadow:var(--shadow);color:white
+}
+.hero::before {
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-2;
+  background-image:radial-gradient(circle,#fff9 1px,transparent 1.6px),radial-gradient(circle,#f9edd188 1.4px,transparent 2px);
+  background-size:73px 87px,143px 61px;background-position:16px 31px,47px 11px
+}
+.hero p {color:#f2e7d6}.hero .eyebrow {color:#f5dfab}
+.herolink {min-height:44px;border-radius:24px;color:#274a37;background:#fff6e3}
+.section-title>span,footer span {color:#966e36}
+.cat,.panel,.eventlist,.month-card,.category-head {border-radius:14px;box-shadow:var(--shadow)}
+.cat {min-width:0;border-color:#50391f24}
+.games-room {background:#dae8d4;color:#2b4d34}
+.food-outings {background:#f4d8da;color:#732d41}
+.sofa-cinema {background:#f3e5bf;color:#65491f}
+.other {background:#e9ded1;color:#5c4038}
+.eventlist,.panel,.month-card {background:var(--snow)}
+.event:hover,.event:focus-visible {background:#f4eedf}.meta {color:#526153}
+.eventmain,.category-head>div,.bar nav {min-width:0}.eventmain,.event strong,.appointment {overflow-wrap:anywhere}
+.month-bar {background:linear-gradient(100deg,#e5eadc,#fffcf2)}.month-grid>b,.cash-ledger tfoot {background:#edeedd}
+.month-bar a,.button,.auth,.add-email,.remove-email,.review-actions button {min-height:44px}
+.month-bar a {display:inline-flex;align-items:center}
+.button {border-radius:9px}.back {min-height:44px;align-content:center}
+input:not([type=hidden]),textarea,.formpanel select {border:1px solid #bfbfae;border-radius:8px;background:white;font-size:16px}
+.formpanel select {width:100%;padding:11px;color:inherit}
+:is(#id_variant,#id_cashout,#id_visibility) label {background:#faf8ef;border-color:#d3cebc}
+:is(#id_variant,#id_cashout,#id_visibility) label:has(:checked) {background:#dfeada;border-color:#527458}
+.formpanel .helptext {color:#586253}
+.phone-agenda {display:none}.cash-ledger input {min-width:6em}
+.cash-ledger th,.cash-ledger td {padding:8px;text-align:left}
+footer.wrap {padding-bottom:max(16px,env(safe-area-inset-bottom));color:#626551}
+@media (min-width:681px) and (max-width:950px) {
+  .category-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:680px) {
+  .wrap {width:auto;margin-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right))}
+  .bar {padding-block:5px;gap:4px 12px}.bar nav {gap:3px 12px;font-size:13px}.bar .navhome {display:none}
+  .bar:has(nav a[href="/review/"]) nav {width:100%;justify-content:space-between}
+  .hero {min-height:320px;margin-top:14px}.herotext {padding:23px 20px;position:relative}
+  .hero .scene {width:100%;height:50%;opacity:1;mask-image:linear-gradient(to bottom,transparent,#000 38%)}
+  .hero h1 {font-size:clamp(34px,8.7vw,50px);margin:9px 0}.hero p {font-size:16px}
+  .hero .herolink {margin-top:12px}
+  .cat {padding:12px;gap:5px;align-items:flex-start;flex-direction:column;justify-content:center;min-height:100px}
+  .cat img {width:43px;height:40px}.cat strong {font-size:19px}.cat b {top:10px;right:12px}
+  .month-grid {min-width:0}.month-grid>b {font-size:11px;padding:7px 0}
+  .day {min-height:38px;text-align:center;padding:3px;line-height:1.15}
+  .day .appointment {display:none}.day:has(.appointment) time {display:inline-grid;place-items:center;background:#953545;color:white;border-radius:50%;min-width:26px;height:26px}
+  .phone-agenda {display:block;padding:0 12px}.phone-agenda h4 {margin:12px 0 5px;font-size:13px}
+  .agenda-event {display:flex;align-items:center;gap:8px;border-radius:6px;border-left:3px solid;padding:8px;min-height:44px;margin-bottom:6px;font-size:14px}
+  .agenda-event strong {overflow-wrap:anywhere}.agenda-event span {margin-left:auto}
+  .legend {gap:5px;padding:10px}.panel,.category-head {padding:18px 14px}.formpanel {margin:18px auto}
+  .formpanel h1,.category-head h1,.panel h1 {font-size:34px}.game-links {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .category-head:has(.game-links)>div {width:100%}.category-head:has(.game-links)>img {display:none}
+  .game-links .button {justify-content:center}
+  .invite-row {display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:5px;margin-bottom:12px}
+  .invite-row input {grid-column:1}.invite-row button {grid-column:2;grid-row:1/3}
+  .panel.arcade #wager {display:grid;grid-template-columns:1fr;gap:5px}
+  .panel.arcade #wager input,.panel.arcade #wager select {width:100%;font-size:16px}
+  .panel.arcade #play {margin-top:8px;justify-content:center}
+  .event {gap:9px}.event .meta {gap:4px 9px}.event .meta span {min-width:0}
+  .settle #wager {width:100%}.roulette .scroll-table {overscroll-behavior-x:contain}
+  .cash-ledger {min-width:370px}.cash-ledger input {min-width:64px}
+  :is(#id_variant,#id_cashout,#id_visibility) label {padding:9px;min-height:46px;font-size:14px}
+  footer.wrap {margin-inline:14px}
+}
+
+.event-share {margin:16px 0}
+.event-share summary {cursor:pointer;width:fit-content;color:var(--red);font-weight:600;padding:10px 0}
+.share-controls {display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.share-controls input {flex:1 1 210px;min-width:0}

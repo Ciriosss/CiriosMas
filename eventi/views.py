@@ -7,6 +7,7 @@ from django.contrib.auth.views import LoginView
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.http import Http404
+from django.urls import reverse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -20,15 +21,6 @@ from .models import Event, NamedInvitation
 class AccountLoginView(LoginView):
     template_name = "login.html"
     authentication_form = LoginForm
-
-    def form_valid(self, form):
-        user = form.get_user()
-        missing = [field for field in ("first_name", "last_name") if not getattr(user, field)]
-        for field in missing:
-            setattr(user, field, form.cleaned_data[field])
-        if missing:
-            user.save(update_fields=missing)
-        return super().form_valid(form)
 
 
 def upcoming():
@@ -115,7 +107,7 @@ def detail(request, pk):
         if error:
             row = {"buyins": request.POST.get("buyins_" + key, ""), "chips": request.POST.get("chips_" + key, "")}
         rows.append((key, name, status, row))
-    return render(request, "detail.html", {"event": event, "owner": owner, "invited": invited, "booked": booked,
+    return render(request, "detail.html", {"event": event, "share_url": request.build_absolute_uri(reverse("detail", args=[event.pk])), "owner": owner, "invited": invited, "booked": booked,
         "now": timezone.now(), "players": players, "rows": rows, "invite_form": invite_form, "error": error, "transfers": transfers(event, roster) if event.settled else []})
 
 

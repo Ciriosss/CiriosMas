@@ -1,4 +1,6 @@
 import uuid
+from datetime import timedelta
+from django.core.validators import MinValueValidator
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models
 from django.db.models.functions import Lower
@@ -59,7 +61,8 @@ class Event(models.Model):
     title = models.CharField("Title", max_length=100)
     category = models.CharField("Category", choices=Category, max_length=20)
     start = models.DateTimeField("Date and time")
-    location = models.CharField("Location", max_length=120)
+    duration_hours = models.PositiveSmallIntegerField("Duration (hours)", default=4, validators=[MinValueValidator(1)])
+    location = models.CharField("Location", max_length=120, default="Cirios house")
     description = models.TextField("Description", blank=True)
     author = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, editable=False)
     status = models.CharField("Status", choices=Status, max_length=10, default=Status.PENDING)
@@ -68,6 +71,10 @@ class Event(models.Model):
         ordering = ["start", "pk"]
         verbose_name = "event"
         verbose_name_plural = "events"
+
+    @property
+    def end(self):
+        return self.start + timedelta(hours=self.duration_hours)
 
     @property
     def organiser_name(self):

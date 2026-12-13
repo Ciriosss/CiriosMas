@@ -14,7 +14,7 @@ class ModerationTests(TestCase):
         user = User.objects.get(email="amici@example.com")
         self.client.post(reverse("logout"))
         self.client.post(reverse("login"), {"username": "AMICI@example.com", "password": "UnaSerata!2026"})
-        self.client.post(propose, {"title": "Tombola", "start": (timezone.localtime() + timedelta(days=2)).strftime("%Y-%m-%dT%H:%M"), "location": "Casa", "visibility": "public", "buy_in": 20, "euros": "10", "variant": "texan", "cashout": "cash", "status": "approved"})
+        self.client.post(propose, {"title": "Tombola", "start": (timezone.localtime() + timedelta(days=2)).strftime("%Y-%m-%dT%H:%M"), "location": "Casa", "visibility": "public", "duration_hours": 4, "buy_in": 20, "euros": "10", "variant": "texan", "cashout": "cash", "status": "approved"})
         event = Event.objects.get(author=user)
         self.assertEqual(event.status, Event.Status.PENDING)
         self.assertNotContains(self.client.get(category), event.title)
@@ -41,7 +41,7 @@ class CashGameTests(TestCase):
         url = reverse("propose", args=["games-room"])
         self.client.post(url, {"title": "Friday poker", "location": "Home",
             "start": (timezone.localtime() + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M"),
-            "visibility": "public", "buy_in": 1000, "euros": "10", "variant": "texan", "cashout": "cash",
+            "visibility": "public", "duration_hours": 4, "buy_in": 1000, "euros": "10", "variant": "texan", "cashout": "cash",
             "invite_first": "Sam", "invite_last": "Guest"})
         event = Event.objects.get(author=host)
         self.assertFalse(event.players.filter(pk=guest.pk).exists())

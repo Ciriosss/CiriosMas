@@ -8,19 +8,6 @@ from .models import Event, User
 class LoginForm(AuthenticationForm):
     username = forms.EmailField(label="Email")
 
-    first_name = forms.CharField(label="First name", max_length=150, required=False)
-    last_name = forms.CharField(label="Surname", max_length=150, required=False,
-        help_text="Enter your name on your first sign-in if it is missing from your account.")
-
-    def clean(self):
-        data = super().clean()
-        user = self.get_user()
-        if user:
-            for field in ("first_name", "last_name"):
-                if not getattr(user, field) and not data.get(field):
-                    self.add_error(field, "Enter this once to complete your account.")
-        return data
-
     def clean_username(self):
         return self.cleaned_data["username"].lower()
 
@@ -73,7 +60,7 @@ class ProposalForm(InviteForm, forms.ModelForm):
 
     class Meta:
         model = Event
-        fields = ["title", "visibility", "start", "location", "description"]
+        fields = ["title", "visibility", "start", "duration_hours", "location", "description"]
         widgets = {"visibility": forms.RadioSelect, "start": forms.DateTimeInput(format="%Y-%m-%dT%H:%M", attrs={"type": "datetime-local"}), "description": forms.Textarea(attrs={"rows": 3})}
 
     def clean_start(self):

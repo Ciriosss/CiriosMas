@@ -14,7 +14,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 
 from django.db import transaction
 from django.db.models import Q
-from .forms import LoginForm, InviteForm, PokerForm, FoodForm, ProposalForm, RegistrationForm
+from .forms import LoginForm, InviteForm, BestiaForm, PokerForm, FoodForm, ProposalForm, RegistrationForm
 from .models import Event, NamedInvitation
 
 
@@ -174,9 +174,11 @@ def transfers(event, roster):
 
 
 @login_required
-def propose(request, slug):
+def propose(request, slug, bestia=False):
     name = category_name(slug)
     form_type = {"games-room": PokerForm, "food-outings": FoodForm}.get(slug, ProposalForm)
+    if bestia:
+        form_type = BestiaForm
     form = form_type(request.POST if request.method == "POST" else None,
         initial={"start": timezone.localtime().replace(hour=21, minute=0, second=0, microsecond=0)})
     form.fields["invitees"].widget.attrs["organiser"] = request.user.get_full_name() or request.user.email
@@ -191,7 +193,7 @@ def propose(request, slug):
             add_invitations(event, form.cleaned_data["invitees"])
         messages.success(request, "Your proposal is awaiting approval.")
         return redirect("detail", pk=event.pk)
-    return render(request, "form.html", {"title": "Schedule a poker night" if slug == "games-room" else "Propose an event", "subtitle": name, "form": form, "button": "Submit proposal"})
+    return render(request, "form.html", {"title": "Schedule a Bestia game" if bestia else "Schedule a poker night" if slug == "games-room" else "Propose an event", "subtitle": name, "form": form, "button": "Submit proposal"})
 
 
 def register(request):

@@ -7,6 +7,7 @@ urlpatterns = [
     path("invitation/<uuid:token>/", views.confirm_invitation, name="confirm_invitation"),
     path("review/", views.moderate, name="moderate"),
     path("propose/", login_required(views.choose_category), name="choose_category"),
+    path("games/bestia/", views.propose, {"slug": "games-room", "bestia": True}, name="bestia"),
     path("games/<slug:game>/", views.game, name="game"),
     path("poker/<int:pk>/reserve/", views.reserve, name="reserve"),
     path("", views.home, name="home"),

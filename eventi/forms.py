@@ -69,8 +69,18 @@ class ProposalForm(InviteForm, forms.ModelForm):
             raise forms.ValidationError("Choose a future date.")
         return start
 
-class PokerForm(ProposalForm):
+class CardGameForm(ProposalForm):
     location = forms.CharField(initial="Cirios house", disabled=True)
+
+
+class BestiaForm(CardGameForm):
+    bestia_bet = forms.DecimalField(label="Bet (€)", max_digits=9, decimal_places=2, min_value=Decimal("0.01"))
+
+    class Meta(CardGameForm.Meta):
+        fields = [*CardGameForm.Meta.fields, "bestia_bet"]
+
+
+class PokerForm(CardGameForm):
     buy_in = forms.IntegerField(label="Buy-in (chips)", min_value=1)
 
     euros = forms.DecimalField(label="Buy-in (€)", min_value=Decimal("0.01"), max_digits=9, decimal_places=2)

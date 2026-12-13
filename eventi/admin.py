@@ -1,5 +1,6 @@
 from django.contrib import admin
-from .notifications import notify_proposal_decision
+from django.db import transaction
+from .notifications import notify_proposal, notify_proposal_decision
 from .models import Event, User
 
 
@@ -17,8 +18,10 @@ class EventAdmin(admin.ModelAdmin):
             obj.author = request.user
             obj.proposer_name = request.user.get_full_name() or request.user.email
         super().save_model(request, obj, form, change)
-        if previous_status == Event.Status.PENDING and obj.status in (Event.Status.APPROVED, Event.Status.REJECTED):
-            notify_proposal_decision(obj, obj.status)
+        if not change:
+            transaction.on_commit(lambda: notify_proposal(obj))
+        elif previous_status != obj.status:
+            transaction.on_commit(lambda: notify_proposal_decision(obj, obj.status))
 
     def get_readonly_fields(self, request, obj=None):
         if obj and (obj.ledger or obj.settled):

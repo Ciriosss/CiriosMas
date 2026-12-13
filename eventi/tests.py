@@ -1,6 +1,8 @@
 from datetime import datetime, timedelta
 from unittest.mock import patch
-from django.test import TestCase
+from django.contrib import admin
+from django.core import mail
+from django.test import RequestFactory, TestCase
 from django.urls import reverse
 from django.utils import timezone
 from .models import Event, User
@@ -49,6 +51,7 @@ class ModerationTests(TestCase):
         self.assertRedirects(self.client.get(propose), reverse("login") + "?next=" + propose)
         self.client.post(reverse("register"), {"first_name": "Alex", "last_name": "Hill", "email": "AMICI@example.com", "password1": "UnaSerata!2026", "password2": "UnaSerata!2026"})
         user = User.objects.get(email="amici@example.com")
+        self.assertTrue(mail.outbox[-1].body.startswith("Hi Alex,"))
         self.client.post(reverse("logout"))
         self.client.post(reverse("login"), {"username": "AMICI@example.com", "password": "UnaSerata!2026"})
         self.client.post(propose, {"title": "Tombola", "start": (timezone.localtime() + timedelta(days=2)).strftime("%Y-%m-%dT%H:%M"), "location": "Casa", "visibility": "public", "duration_hours": 4, "buy_in": 20, "euros": "10", "variant": "texan", "cashout": "cash", "status": "approved"})
@@ -65,10 +68,54 @@ class ModerationTests(TestCase):
         self.assertEqual(self.client.get(admin_url).status_code, 403)
         self.client.force_login(User.objects.create_superuser("admin@example.com", "test"))
         for action, visible in [("approve", True), ("reject", False)]:
+            Event.objects.filter(pk=event.pk).update(status=Event.Status.PENDING)
+            mail.outbox.clear()
             self.client.post(admin_url, {"action": action, "_selected_action": [event.pk]})
+            self.assertEqual([message.to for message in mail.outbox], [[user.email]])
             for url in ["/", category]:
                 self.assertEqual(event.title in self.client.get(url).content.decode(), visible)
             self.assertNotContains(self.client.get(reverse("category", args=["other"])), event.title)
+
+class EventNotificationTests(TestCase):
+    def test_creation_recipients_and_admin_status_changes(self):
+        owner = User.objects.create_superuser("domenicociriello2000@gmail.com", "test", first_name="Domenico", last_name="Ciriello")
+        other = User.objects.create_user("other@example.com", first_name="Sam", last_name="Hill")
+        for organiser in (other, owner):
+            with self.subTest(organiser=organiser):
+                self.client.force_login(organiser)
+                mail.outbox.clear()
+                response = self.client.post(reverse("propose", args=["other"]), {
+                    "title": "Dinner", "location": "Home", "duration_hours": 2,
+                    "start": (timezone.localtime() + timedelta(days=2)).strftime("%Y-%m-%dT%H:%M"),
+                    "visibility": "public",
+                })
+                self.assertEqual(response.status_code, 302)
+                self.assertCountEqual([m.to for m in mail.outbox],
+                                      [[address] for address in {owner.email, organiser.email}])
+                for message in mail.outbox:
+                    name = "Domenico" if message.to == [owner.email] else "Sam"
+                    self.assertTrue(message.body.startswith(f"Hi {name},"))
+                    self.assertNotIn(organiser.last_name, message.body)
+        event = Event.objects.get(author=owner)
+        self.client.post(reverse("moderate"), {"action": "approve", "event": event.pk})
+        self.assertEqual(mail.outbox[-1].to, [owner.email])
+        self.assertIn("Approved", mail.outbox[-1].subject)
+        self.assertTrue(mail.outbox[-1].body.startswith("Hi Domenico,"))
+        event.refresh_from_db()
+        request = RequestFactory().post("/")
+        request.user = owner
+        model_admin = admin.site._registry[Event]
+        for status in (Event.Status.REJECTED, Event.Status.PENDING, Event.Status.PENDING):
+            changed = event.status != status
+            event.status = status
+            mail.outbox.clear()
+            with self.captureOnCommitCallbacks(execute=True):
+                model_admin.save_model(request, event, None, change=True)
+            self.assertEqual(len(mail.outbox), int(changed))
+            if changed:
+                self.assertEqual(mail.outbox[0].to, [owner.email])
+                self.assertIn(status.label, mail.outbox[0].subject)
+
 
 class CashGameTests(TestCase):
     def test_invitation_and_balanced_settlement_after_start(self):

@@ -23,7 +23,7 @@ Under Propose event on the home page, choose a category and open its proposal fo
 
 Sign in as the superuser at /admin/, select the proposal under Events and apply **Approve selected proposals** or **Reject selected proposals**. Approved upcoming events appear on the home and category pages. Signed-in players can reserve or cancel a seat from a poker event’s detail page.
 
-CiriosMas sends administration notifications to `domenicociriello2000@gmail.com` when an account registers, an event is proposed, or a proposal is approved or rejected. Configure SMTP in the deployment environment with `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, and `EMAIL_USE_SSL`. Set `DEFAULT_FROM_EMAIL` to an address authorized by the mail provider. In local development, messages are printed to the console when `EMAIL_HOST` is unset.
+CiriosMas emails `domenicociriello2000@gmail.com` and the organiser when someone creates an event. If both addresses match, it sends one message. Subsequent status changes are emailed to the organiser. Configure SMTP in the deployment environment with `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, and `EMAIL_USE_SSL`. Set `DEFAULT_FROM_EMAIL` to an address authorized by the mail provider. In local development, messages are printed to the console when `EMAIL_HOST` is unset.
 
 ## Arcade
 

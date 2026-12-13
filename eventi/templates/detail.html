@@ -5,6 +5,7 @@
 <label for="share-url">Event link</label>
 <div class="share-controls"><input id="share-url" type="url" readonly value="{{ share_url }}"><button type="button" class="button" id="copy-event-link" hidden>Copy link</button><span id="copy-status" role="status"></span></div>
 </details><script defer src="{% static 'eventi/share.js' %}"></script>
+{% if event.status == "pending" %}<p role="status" class="notice"><strong>Pending approval:</strong> this proposal has not been approved or confirmed yet.</p>{% endif %}
 {% if user.is_superuser %}<a class="button" href="{% url 'admin:eventi_event_change' event.pk %}">Edit event</a> <a class="back" href="{% url 'admin:eventi_event_delete' event.pk %}">Delete event</a>{% endif %}<p>{{ event.get_visibility_display }} event · Proposed by <strong>{{ event.organiser_name }}</strong> · {{ event.get_status_display }}</p>
 {% if event.bestia_bet %}<p>Bestia · Bet €{{ event.bestia_bet }}</p>{% endif %}
 {% if event.buy_in %}<p>{{ event.get_variant_display }} · {{ event.get_cashout_display }} · Buy-in {{ event.buy_in }} chips{% if event.euros %} / €{{ event.euros }}{% endif %}</p>{% endif %}

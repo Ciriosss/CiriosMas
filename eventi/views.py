@@ -202,7 +202,7 @@ def propose(request, slug, bestia=False):
             event.save()
             event.players.add(request.user)
             add_invitations(event, form.cleaned_data["invitees"])
-        messages.success(request, "Your proposal is awaiting approval.")
+        messages.success(request, "Your proposal has been submitted and is pending approval. It is not confirmed yet.")
         return redirect("detail", pk=event.pk)
     return render(request, "form.html", {"title": "Schedule a Bestia game" if bestia else "Schedule a poker night" if slug == "games-room" else "Propose an event", "subtitle": name, "form": form, "button": "Submit proposal"})
 

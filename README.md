@@ -23,7 +23,17 @@ Under Propose event on the home page, choose a category and open its proposal fo
 
 Sign in as the superuser at /admin/, select the proposal under Events and apply **Approve selected proposals** or **Reject selected proposals**. Approved upcoming events appear on the home and category pages. Signed-in players can reserve or cancel a seat from a poker event’s detail page.
 
-CiriosMas emails `domenicociriello2000@gmail.com` and the organiser when someone creates an event. If both addresses match, it sends one message. Subsequent status changes are emailed to the organiser. Configure SMTP in the deployment environment with `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, and `EMAIL_USE_SSL`. Set `DEFAULT_FROM_EMAIL` to an address authorized by the mail provider. In local development, messages are printed to the console when `EMAIL_HOST` is unset.
+CiriosMas emails `domenicociriello2000@gmail.com` and the organiser when someone creates an event. If both addresses match, it sends one message. Subsequent status changes are emailed to the organiser. Local development uses SMTP when `EMAIL_HOST` is set and prints messages to the console otherwise.
+
+### Production email on Render
+
+Production sends through the Gmail API over HTTPS. To authorise the sender once:
+
+1. Enable the Gmail API in your Google Cloud project and configure the OAuth consent screen. For long-lived access with a personal Gmail account, set the external app's publishing status to **In production** before issuing the token. Gmail refresh tokens issued in **Testing** normally expire after seven days.
+2. Create an OAuth client of type **Web application** and add `https://developers.google.com/oauthplayground` as an authorised redirect URI.
+3. In the [Google OAuth Playground](https://developers.google.com/oauthplayground/), open settings, select **Use your own OAuth credentials**, enter that client ID and secret, and select **Offline** access. Authorise the scope `https://www.googleapis.com/auth/gmail.send` while signed in as `domenicociriello2000@gmail.com`. Exchange the authorisation code for tokens.
+4. In the Render service's **Environment** tab, set `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, and `GMAIL_REFRESH_TOKEN` from the preceding steps. Save and deploy the version containing the Gmail backend. The default sender is `CiriosMas <domenicociriello2000@gmail.com>`.
+5. Create an event with your own account on the deployed site. Check the sender account’s Sent folder for the creation email and the recipient’s inbox for delivery.
 
 ## Arcade
 

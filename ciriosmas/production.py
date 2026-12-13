@@ -6,7 +6,10 @@ import dj_database_url
 from .settings import *
 
 DEBUG = False
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_BACKEND = 'eventi.gmail.GmailBackend'
+GMAIL_CLIENT_ID = os.environ.get("GMAIL_CLIENT_ID")
+GMAIL_CLIENT_SECRET = os.environ.get("GMAIL_CLIENT_SECRET")
+GMAIL_REFRESH_TOKEN = os.environ.get("GMAIL_REFRESH_TOKEN")
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 hostname = os.environ["RENDER_EXTERNAL_HOSTNAME"]
 ALLOWED_HOSTS = [hostname]

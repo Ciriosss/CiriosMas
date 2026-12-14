@@ -14,6 +14,7 @@ urlpatterns = [
     path("categorie/<slug:slug>/", views.category, name="category"),
     path("categorie/<slug:slug>/proponi/", views.propose, name="propose"),
     path("eventi/<int:pk>/", views.detail, name="detail"),
+    path("eventi/<int:pk>/propose-edit/", views.propose_edit, name="propose_edit"),
     path("accedi/", views.AccountLoginView.as_view(), name="login"),
     path("esci/", LogoutView.as_view(), name="logout"),
     path("registrati/", views.register, name="register"),

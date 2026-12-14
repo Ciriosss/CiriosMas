@@ -1,1 +1,20 @@
-{% extends "base.html" %}{% block content %}<div class="section-title"><h1>Review proposals</h1></div><p><a class="back" href="{% url 'admin:eventi_event_changelist' %}">Manage all events →</a> · <a class="back" href="{% url 'admin:eventi_user_changelist' %}">Manage users →</a></p>{% for item in proposals %}<article class="panel"><span class="tag {{ item.category }}">{{ item.get_category_display }}</span><h2>{{ item.title }}</h2><p>{{ item.start }} · {{ item.location }} · Proposed by {{ item.organiser_name }}</p>{{ item.description|linebreaks }}<form method="post" class="review-actions">{% csrf_token %}<input type="hidden" name="event" value="{{ item.pk }}"><a href="{% url 'admin:eventi_event_change' item.pk %}">Edit proposal</a> <a class="back" href="{% url 'admin:eventi_event_delete' item.pk %}">Delete event</a><button class="button" name="action" value="approve">Approve</button><button name="action" value="reject">Reject</button></form></article>{% empty %}<p class="panel">No proposals are awaiting review.</p>{% endfor %}{% endblock %}
+{% extends "base.html" %}{% block content %}<div class="section-title"><h1>Review proposals</h1></div><p><a class="back" href="{% url 'admin:eventi_event_changelist' %}">Manage all events →</a> · <a class="back" href="{% url 'admin:eventi_user_changelist' %}">Manage users →</a></p><h2>Proposed changes</h2>
+{% for edit in edits %}
+<article class="panel">
+  <h3><a href="{% url 'detail' edit.event_id %}">{{ edit.event.title }}</a></h3>
+  <p>Submitted by {% if edit.proposed_by %}{{ edit.proposed_by.get_full_name|default:edit.proposed_by.email }}{% else %}Former user{% endif %} ? {{ edit.submitted_at }}</p>
+  <div style="overflow-x:auto"><table class="cash-ledger">
+    <thead><tr><th scope="col">Field</th><th scope="col">Current value</th><th scope="col">Proposed value</th></tr></thead>
+    <tbody>{% for field, current, proposed in edit.rows %}
+      <tr><th scope="row">{{ field }}</th><td>{{ current|default:"(empty)"|linebreaksbr }}</td><td>{{ proposed|default:"(empty)"|linebreaksbr }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% if edit.conflict %}<p class="notice">The event changed after submission. Reject this request so a fresh proposal can be submitted.</p>{% endif %}
+  <form method="post" class="review-actions">{% csrf_token %}
+    <input type="hidden" name="edit" value="{{ edit.pk }}">
+    <button class="button" name="action" value="approve" {% if edit.conflict %}disabled{% endif %}>Approve changes</button>
+    <button name="action" value="reject">Reject changes</button>
+  </form>
+</article>
+{% empty %}<p class="panel">No event changes are awaiting review.</p>{% endfor %}
+<h2>New events</h2>{% for item in proposals %}<article class="panel"><span class="tag {{ item.category }}">{{ item.get_category_display }}</span><h2>{{ item.title }}</h2><p>{{ item.start }} · {{ item.location }} · Proposed by {{ item.organiser_name }}</p>{{ item.description|linebreaks }}<form method="post" class="review-actions">{% csrf_token %}<input type="hidden" name="event" value="{{ item.pk }}"><a href="{% url 'admin:eventi_event_change' item.pk %}">Edit proposal</a> <a class="back" href="{% url 'admin:eventi_event_delete' item.pk %}">Delete event</a><button class="button" name="action" value="approve">Approve</button><button name="action" value="reject">Reject</button></form></article>{% empty %}<p class="panel">No new events are awaiting review.</p>{% endfor %}{% endblock %}

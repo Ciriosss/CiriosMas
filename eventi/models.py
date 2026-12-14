@@ -88,6 +88,14 @@ class Event(models.Model):
     def __str__(self):
         return self.title
 
+class EventEdit(models.Model):
+    event = models.ForeignKey(Event, on_delete=models.CASCADE)
+    proposed_by = models.ForeignKey(User, null=True, on_delete=models.SET_NULL)
+    submitted_at = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=10, choices=Event.Status, default=Event.Status.PENDING)
+    changes = models.JSONField()
+
+
 class NamedInvitation(models.Model):
     event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="named_invitations")
     first = models.CharField(max_length=150)

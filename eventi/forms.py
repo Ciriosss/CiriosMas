@@ -65,6 +65,8 @@ class ProposalForm(InviteForm, forms.ModelForm):
 
     def clean_start(self):
         start = self.cleaned_data["start"]
+        if self.instance.pk and start == timezone.localtime(self.instance.start).replace(second=0, microsecond=0):
+            return self.instance.start
         if start <= timezone.now():
             raise forms.ValidationError("Choose a future date.")
         return start
@@ -96,3 +98,23 @@ class FoodForm(ProposalForm):
 
     class Meta(ProposalForm.Meta):
         fields = [*ProposalForm.Meta.fields, "food"]
+
+
+def event_edit_form(event, data=None):
+    form_type = ProposalForm
+    if event.category == Event.Category.FOOD:
+        form_type = FoodForm
+    elif event.category == Event.Category.GAMES:
+        if event.bestia_bet is not None:
+            form_type = BestiaForm
+        elif event.buy_in is not None:
+            form_type = PokerForm
+    form = form_type(data, instance=event)
+    del form.fields["invitees"]
+    if event.ledger or event.settled:
+        for field in ("buy_in", "euros", "variant", "cashout", "bestia_bet"):
+            form.fields.pop(field, None)
+    for name in ("food", "variant", "cashout", "euros"):
+        if name in form.fields and not getattr(event, name):
+            form.fields[name].required = False
+    return form

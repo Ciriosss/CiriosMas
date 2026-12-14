@@ -2,6 +2,7 @@ from calendar import Calendar, monthrange
 from collections import defaultdict
 from datetime import date
 from django.core.exceptions import PermissionDenied
+from django.utils.crypto import salted_hmac
 from django.contrib import messages
 from django.contrib.auth.views import LoginView
 from django.contrib.auth import login
@@ -15,7 +16,8 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.db import transaction
 from django.db.models import Q
 from .forms import LoginForm, InviteForm, BestiaForm, PokerForm, FoodForm, ProposalForm, RegistrationForm
-from .models import Event, NamedInvitation
+from .models import Event, EventEdit, NamedInvitation
+from .forms import event_edit_form
 
 
 class AccountLoginView(LoginView):
@@ -52,11 +54,80 @@ def moderate(request):
         state = states.get(request.POST.get("action"))
         if state is None:
             raise Http404
+        if "edit" in request.POST:
+            messages.info(request, review_edit(request.POST["edit"], state))
+            return redirect("moderate")
         changed = Event.objects.filter(pk=request.POST.get("event"), status=Event.Status.PENDING).update(status=state)
         messages.info(request, f"Proposal {state}." if changed else "This proposal has already been reviewed.")
         return redirect("moderate")
     proposals = Event.objects.filter(status=Event.Status.PENDING).select_related("author")
-    return render(request, "moderate.html", {"proposals": proposals})
+    edits = list(EventEdit.objects.filter(status=Event.Status.PENDING)
+                 .select_related("event", "proposed_by").order_by("submitted_at", "pk"))
+    for edit in edits:
+        edit.rows, edit.conflict = edit_comparison(edit, edit.event)
+    return render(request, "moderate.html", {"proposals": proposals, "edits": edits})
+
+
+def edit_comparison(edit, event):
+    editable = event_edit_form(event).fields
+    conflict = event.status != Event.Status.APPROVED
+    rows = []
+    for name, change in edit.changes.items():
+        field = Event._meta.get_field(name)
+        current = getattr(event, name)
+        proposed = field.to_python(change["after"])
+        if current != field.to_python(change["before"]) or name not in editable:
+            conflict = True
+        if name == "start":
+            current = timezone.localtime(current).strftime("%d %b %Y, %H:%M %Z")
+            proposed = timezone.localtime(proposed).strftime("%d %b %Y, %H:%M %Z")
+        choices = dict(field.flatchoices)
+        rows.append((field.verbose_name, choices.get(current, current), choices.get(proposed, proposed)))
+    return rows, conflict
+
+
+@transaction.atomic
+def review_edit(pk, state):
+    edit = get_object_or_404(EventEdit.objects.select_for_update(), pk=pk)
+    if edit.status != Event.Status.PENDING:
+        return "This change has already been reviewed."
+    if state == Event.Status.APPROVED:
+        event = Event.objects.select_for_update().get(pk=edit.event_id)
+        _, conflict = edit_comparison(edit, event)
+        if conflict:
+            return "The event has changed. Review the current values before continuing."
+        for name, change in edit.changes.items():
+            setattr(event, name, Event._meta.get_field(name).to_python(change["after"]))
+        event.save(update_fields=list(edit.changes))
+    edit.status = state
+    edit.save(update_fields=["status"])
+    return f"Event change {state}."
+
+
+@login_required
+def propose_edit(request, pk):
+    event = get_object_or_404(visible_events(request.user), pk=pk)
+    form = event_edit_form(event, request.POST if request.method == "POST" else None)
+    before = {name: getattr(event, name) for name in form.fields}
+    version = salted_hmac("event-edit", repr((event.pk, before))).hexdigest()
+    if request.method == "POST" and form.is_valid():
+        if request.POST.get("version") != version:
+            messages.info(request, "The event changed while you were editing. Please review its latest details.")
+            return redirect("propose_edit", pk=pk)
+        changes = {}
+        for name, old in before.items():
+            new = getattr(form.instance, name)
+            if old != new:
+                changes[name] = {"before": str(old) if old is not None else None,
+                                 "after": str(new) if new is not None else None}
+        if changes:
+            EventEdit.objects.create(event_id=pk, proposed_by=request.user, changes=changes)
+            messages.success(request, "Your changes are awaiting approval.")
+            return redirect("detail", pk=pk)
+        form.add_error(None, "Change at least one event detail before submitting.")
+    return render(request, "form.html", {"form": form, "version": version,
+        "title": "Propose changes", "subtitle": before["title"], "button": "Submit for approval",
+        "instructions": "The published event will update only if your changes are approved."})
 
 
 def home(request):
